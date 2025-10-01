@@ -1,0 +1,33 @@
+#!/bin/bash
+set -e  # اگر هر فرمانی شکست خورد، فوراً اسکریپت متوقف شود.
+
+# اسکریپت Rollback خودکار
+#!/bin/bash
+# اسکریپت Rollback خودکار
+
+# 1. مطمئن می‌شویم که نام Deployment به اسکریپت داده شده است
+if [ -z "$1" ]; then
+  echo "خطا: لطفاً نام Deployment را وارد کنید."
+  echo "استفاده: ./rollback.sh my-web-app"
+  exit 1
+fi
+
+DEPLOYMENT_NAME=$1
+
+echo "شروع فرآیند Rollback برای Deployment: $DEPLOYMENT_NAME"
+echo "----------------------------------------"
+
+# 2. وضعیت فعلی Rollout را نمایش می‌دهیم
+echo "بررسی وضعیت Rollout جاری..."
+kubectl rollout status deployment/$DEPLOYMENT_NAME
+
+# 3. دستور Rollback را اجرا می‌کنیم
+echo "اجرای Rollback به آخرین نسخه پایدار..."
+kubectl rollout undo deployment/$DEPLOYMENT_NAME
+
+# 4. وضعیت Rollback را مانیتور می‌کنیم
+echo "منتظر پایداری Rollback..."
+kubectl rollout status deployment/$DEPLOYMENT_NAME
+
+echo "----------------------------------------"
+echo "Rollback موفقیت‌آمیز بود. Deployment به نسخه قبل بازگشت."
